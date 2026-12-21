@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 BERRY=$(command -v berry || true)
 if [ -z "$BERRY" ]; then
   B=.build/tasmota/lib/libesp32/berry
-  [ -d "$B" ] || git clone -q --depth 1 --branch v16.0.0 https://github.com/arendst/Tasmota.git .build/tasmota
+  [ -d "$B" ] || git clone -q --depth 1 --branch v16.1.0 https://github.com/arendst/Tasmota.git .build/tasmota
   [ -x "$B/berry" ] || make -s -C "$B" >/dev/null
   BERRY=$B/berry
 fi

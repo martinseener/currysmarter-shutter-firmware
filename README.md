@@ -23,7 +23,7 @@ The shutters work out of the box, but the vendor firmware has some issues:
 | Vendor firmware | After this upgrade |
 |---|---|
 | **Shutters sometimes move on their own**, e.g. close and then reopen to a random position. Three rules sync Tasmota's shutter model with the Tuya MCU and keep switching each other on and off. After a reboot they send the last *saved* target to the motor, and Rule3 reboots the device on every WiFi drop. | The driver forwards only commanded moves. A stale target never reaches the motor. |
-| Tasmota 13.0.0 (2023) with a 14.0-dev safeboot | Tasmota 16.0.0 app and safeboot |
+| Tasmota 13.0.0 (2023) with a 14.0-dev safeboot | Tasmota 16.1.0 app and safeboot |
 | Upgrading to stock Tasmota fails: the device reboots into safeboot and falls back to v13 | Upgrades work: the script serves the firmware from your computer and checks first that the shutter can reach it |
 | Toggling rules writes the settings to flash all the time (SaveCount between 7,000 and 71,000 on our 12 devices) | No extra flash writes |
 | Rule3 restarts the device on every WiFi disconnect | Tasmota simply reconnects |
@@ -37,12 +37,12 @@ Your Home Assistant setup keeps working unchanged: same MQTT topics, same `Shutt
 
 | | `--firmware custom` (default) | `--firmware stock` |
 |---|---|---|
-| App image | `tasmota32c3-currysmarter.bin`: official Tasmota v16.0.0 plus a small installer that carries the Berry driver | `tasmota32c3.bin`: the official v16.0.0 release, byte-identical |
+| App image | `tasmota32c3-currysmarter.bin`: official Tasmota v16.1.0 plus a small installer that carries the Berry driver | `tasmota32c3.bin`: the official v16.1.0 release, byte-identical |
 | Berry driver | written to the file system by the firmware on first boot | uploaded by the script (or later with `install-driver`) |
 | Vendor rules | switched off by the driver (text kept) | switched off by the script, or kept with `--no-driver` |
-| Version shown | `16.0.0(currysmarter)` | `16.0.0(release-tasmota32)` |
+| Version shown | `16.1.0(currysmarter)` | `16.1.0(release-tasmota32)` |
 
-Both use the official v16.0.0 safeboot. `firmware/manifest.json` lists the sha256 of every file, and the script refuses to serve a file that doesn't match. The custom image is built by [`build/build.sh`](build/build.sh) from the official v16.0.0 tag plus [`build/xdrv_124_curry_installer.ino`](build/xdrv_124_curry_installer.ino). Build it yourself if you prefer.
+Both use the official v16.1.0 safeboot. `firmware/manifest.json` lists the sha256 of every file, and the script refuses to serve a file that doesn't match. The custom image is built by [`build/build.sh`](build/build.sh) from the official v16.1.0 release source (see the note in the script) plus [`build/xdrv_124_curry_installer.ino`](build/xdrv_124_curry_installer.ino). Build it yourself if you prefer.
 
 If you don't trust either image, flash any official Tasmota ESP32-C3 build by hand and run `install-driver` afterwards.
 
@@ -72,7 +72,11 @@ For each shutter, one after another, or `--jobs N` at a time (no further shutter
 6. installs and verifies the Berry driver, and switches the vendor rules off
 7. clears the factory WiFi 2 "T-test" (keep it with `--keep-wifi2`)
 
-The shutters don't move during the upgrade: only the ESP restarts, the Tuya MCU keeps its position. With `--skip-safeboot` (safeboot already on 16) it takes about a minute per shutter. Settings (WiFi, MQTT, template, shutter) are kept. On our devices 13.0.0 → 16.0.0 migrated them without changes.
+The shutters don't move during the upgrade: only the ESP restarts, the Tuya MCU keeps its position. With `--skip-safeboot` (keeps the current safeboot) it takes about a minute per shutter. Settings (WiFi, MQTT, template, shutter) are kept. On our devices 13.0.0 → 16.0.0 migrated them without changes.
+
+### Updating from an earlier version of this repo
+
+Already on `16.0.0(currysmarter)` or stock 16.0.0? `git pull` and run `upgrade` again. It flashes the 16.1.0 app and safeboot and keeps the driver and your settings. The Berry driver is unchanged (1.1.0), so the custom image leaves the file system alone. 16.1.0 also paces the frames Tasmota sends to the Tuya MCU, so the MCU never gets two back-to-back, and it fixes OTA and web upload security issues. That's why the safeboot is worth updating too, but `--skip-safeboot` works if you'd rather keep 16.0.0 there.
 
 ```sh
 python3 currysmarter-upgrade.py calibrate 192.168.1.50 [--apply]
@@ -92,9 +96,9 @@ Serve `firmware/` over HTTP (`python3 currysmarter-upgrade.py serve` or `python3
 ```
 Backlog Rule1 0; Rule2 0; Rule3 0                                  # only with the driver
 OtaUrl http://<your-ip>:8000/tasmota32c3-currysmarter.bin          # or tasmota32c3.bin
-Upgrade 1                                                          # wait for 16.0.0
+Upgrade 1                                                          # wait for 16.1.0
 OtaUrl http://<your-ip>:8000/tasmota32c3.bin
-Upgrade 2                                                          # ends in safeboot 16.0.0
+Upgrade 2                                                          # ends in safeboot 16.1.0
 Restart 3                                                          # (in safeboot) back to the app
 OtaUrl http://ota.tasmota.com/tasmota32/release/tasmota32c3.bin
 Backlog SSId2 1; Password2 1                                       # remove the "T-test" WiFi
@@ -132,12 +136,13 @@ berry tests/test_driver.be         # the driver against a mocked Tasmota (native
 
 - Stock image + driver: ran on all my 12 shutters, upgraded from the vendor's 13.0.0 for a day...
 - Custom image: after that, flashed the custom image and now all 12 shutters running on it for couple days. `upgrade` took about 2 minutes (app, safeboot, driver), and moves from Home Assistant were tested afterwards.
+- Tasmota 16.1.0: all 12 shutters updated from 16.0.0 (app and safeboot, `--jobs 4`, under 7 minutes for 11 of them). Nothing moved.
 
 ## License
 
 MIT, see [LICENSE](LICENSE): the script, the Berry driver, the installer source, tests and docs.
 
-The firmware images in `firmware/` are [Tasmota](https://github.com/arendst/Tasmota) by Theo Arends and contributors, licensed under **GPL-3.0** ([firmware/LICENSE-GPL-3.0](firmware/LICENSE-GPL-3.0)). Their source is the Tasmota tag v16.0.0, plus [`build/`](build/) for `tasmota32c3-currysmarter.bin`.
+The firmware images in `firmware/` are [Tasmota](https://github.com/arendst/Tasmota) by Theo Arends and contributors, licensed under **GPL-3.0** ([firmware/LICENSE-GPL-3.0](firmware/LICENSE-GPL-3.0)). Their source is the Tasmota tag v16.1.0, plus [`build/`](build/) for `tasmota32c3-currysmarter.bin`.
 
 This project is not affiliated with Currysmarter or Tasmota.
 

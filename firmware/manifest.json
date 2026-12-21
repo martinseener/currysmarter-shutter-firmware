@@ -1,7 +1,7 @@
 {
-  "_comment": "Checked by currysmarter-upgrade.py before serving. Stock files: github.com/arendst/Tasmota/releases/tag/v16.0.0",
-  "tasmota": "v16.0.0",
-  "berry_driver": "1.1.0-b65ea326",
+  "_comment": "Checked by currysmarter-upgrade.py before serving. Stock files: github.com/arendst/Tasmota/releases/tag/v16.1.0",
+  "tasmota": "v16.1.0",
+  "berry_driver": "1.1.0-761d015e",
   "app": {
     "custom": "tasmota32c3-currysmarter.bin",
     "stock": "tasmota32c3.bin"
@@ -9,22 +9,22 @@
   "safeboot": "tasmota32c3-safeboot.bin",
   "files": {
     "tasmota32c3-currysmarter.bin": {
-      "version": "16.0.0",
+      "version": "16.1.0",
       "image": "currysmarter",
-      "sha256": "e0f0b7d948765bd87c52a719bc038b62869adce9194a5fae7d4e9beea3c795b3",
-      "source": "build/build.sh (stock v16.0.0 + build/xdrv_124_curry_installer.ino)"
+      "sha256": "29fc58411ad65eb8c43086d7040602cdadfc0d3c21ea314008c5add1b28497f9",
+      "source": "build/build.sh (stock v16.1.0 + build/xdrv_124_curry_installer.ino)"
     },
     "tasmota32c3.bin": {
-      "version": "16.0.0",
+      "version": "16.1.0",
       "image": "tasmota32",
-      "sha256": "42be8bc2add07ed845607d26ffd0eea8db8fa3194feb765c271ca1b23d670aba",
-      "source": "https://github.com/arendst/Tasmota/releases/download/v16.0.0/tasmota32c3.bin"
+      "sha256": "7f948d12c4c80d2d565fdfc3b0d4cfc41108a4998db0c99361f0366c202d681f",
+      "source": "https://github.com/arendst/Tasmota/releases/download/v16.1.0/tasmota32c3.bin"
     },
     "tasmota32c3-safeboot.bin": {
-      "version": "16.0.0",
+      "version": "16.1.0",
       "image": "safeboot",
-      "sha256": "93a103c9de4f537ce9d99d9e407ded690cf5324ba5b94fc7c789514a4aaae644",
-      "source": "https://github.com/arendst/Tasmota/releases/download/v16.0.0/tasmota32c3-safeboot.bin"
+      "sha256": "b6cf4514a99fc878790e6a4a06316c48f3621a94afd8adbd51f9d440f855a0eb",
+      "source": "https://github.com/arendst/Tasmota/releases/download/v16.1.0/tasmota32c3-safeboot.bin"
     }
   }
 }

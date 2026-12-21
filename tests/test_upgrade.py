@@ -42,9 +42,9 @@ def run(*args):
 
 
 scenarios = [
-    ("vendor 13 -> custom firmware", "vendor13", ["upgrade"], "16.0.0(currysmarter)"),
+    ("vendor 13 -> custom firmware", "vendor13", ["upgrade"], "16.1.0(currysmarter)"),
     ("vendor 13 -> stock firmware + driver upload", "vendor13", ["upgrade", "--firmware", "stock"],
-     "16.0.0(release-tasmota32)"),
+     "16.1.0(release-tasmota32)"),
 ]
 port = 18080
 for title, start, args, version in scenarios:
@@ -56,7 +56,7 @@ for title, start, args, version in scenarios:
         s = state(port)
         check("exit code 0", rc == 0, rc)
         check("app is " + version, s["app"] == version, s["app"])
-        check("safeboot is 16.0.0", s["safeboot"] == "16.0.0", s["safeboot"])
+        check("safeboot is 16.1.0", s["safeboot"] == "16.1.0", s["safeboot"])
         check("safeboot fetched as tasmota32c3-safeboot.bin",
               any(l.endswith("/tasmota32c3-safeboot.bin") for l in s["log"]), s["log"])
         check("back in the app", s["mode"] == "app", s["mode"])
@@ -98,7 +98,7 @@ try:
     check("exit code 0", rc == 0, rc)
     for p in ports:
         s = state(p)
-        check("%d: app is custom" % p, s["app"] == "16.0.0(currysmarter)", s["app"])
+        check("%d: app is custom" % p, s["app"] == "16.1.0(currysmarter)", s["app"])
         check("%d: driver running" % p, s["driver"])
         check("%d: safeboot not downloaded" % p, not any("safeboot" in l for l in s["log"]), s["log"])
     check("ran in parallel (%.0f s)" % took, took < 60, took)

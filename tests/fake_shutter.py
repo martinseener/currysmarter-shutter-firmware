@@ -24,6 +24,10 @@ TEMPLATE = {"NAME": "TuyaMCU", "GPIO": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0
             "FLAG": 0, "BASE": 1}
 
 
+# version the simulated upgrade installs (firmware/manifest.json); "stock16" starts on 16.0.0
+NEW = "16.1.0"
+
+
 class Shutter:
     def __init__(self, state):
         self.lock = threading.Lock()
@@ -86,7 +90,7 @@ class Shutter:
                 time.sleep(1)
                 try:
                     self.download(url)
-                    self.safeboot = "16.0.0"
+                    self.safeboot = NEW
                 except Exception as e:
                     self.log.append("safeboot download failed: %s" % e)
                 self.mode = "off"
@@ -102,8 +106,8 @@ class Shutter:
             except Exception as e:
                 self.log.append("app download failed: %s" % e)
                 return                        # stays in safeboot, like the real device
-            self.app = "16.0.0(currysmarter)" if b"currysmarter" in data[:4096] or "currysmarter" in url \
-                else "16.0.0(release-tasmota32)"
+            self.app = NEW + "(currysmarter)" if b"currysmarter" in data[:4096] or "currysmarter" in url \
+                else NEW + "(release-tasmota32)"
             self.mode = "off"
             time.sleep(2)
             with self.lock:
@@ -218,7 +222,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.reply("<html>Tasmota %s by Theo Arends</html>" % ver, "text/html")
         elif u.path == "/in":
             self.reply("Partition safeboot}2832 KB (used %d%%)}1Partition app0*}22880 KB}1Partition fs}2320 KB"
-                       % (96 if s.safeboot == "16.0.0" else 90), "text/html")
+                       % (96 if s.safeboot.startswith("16.") else 90), "text/html")
         elif u.path == "/dl":
             self.reply(b"\x00" * 4096, "application/octet-stream")
         elif u.path == "/ufsd":

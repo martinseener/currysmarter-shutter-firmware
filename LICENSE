@@ -24,5 +24,5 @@ SOFTWARE.
 Exception: the firmware images in firmware/*.bin are Tasmota
 (https://github.com/arendst/Tasmota) and are licensed under the GNU General
 Public License v3.0, see firmware/LICENSE-GPL-3.0. Their source code is
-Tasmota tag v16.0.0, plus build/ of this repository for
+Tasmota tag v16.1.0, plus build/ of this repository for
 tasmota32c3-currysmarter.bin.
